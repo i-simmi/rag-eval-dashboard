@@ -25,7 +25,7 @@ pnpm mock                     # MOCK_VERSION=v1|v2|v3, default v2
 
 # Terminal 2: run the dataset against it, then compare two runs
 pnpm eval run --target http://localhost:8787 --dataset datasets/bike-shop.json --label v2
-pnpm eval compare 20261201-124129-v1-e24204 20261201-124157-v2-e24204
+pnpm eval compare 20261201-125738-v1-37d2e0 20261201-125740-v2-37d2e0
 pnpm eval gate --min-pass-rate 0.70 --max-regressions 0
 
 # Terminal 3: the dashboard API and the web app
@@ -185,10 +185,6 @@ and regex facts, the runner (ordering, concurrency, timeouts, retries, repeats, 
 target, follow-up history), the bootstrap with a seeded generator, the run store, the gate's exit logic, the
 judge with a fake client (request shape, refusal, invalid verdict), the mock versions, API routes including
 the rate limit and the busy check, and the case table and compare components.
-
-I ran these on the current code: the test, lint, typecheck, build and diagram commands all pass. I built the
-Docker image and started the compose stack; the API and the mock both reported healthy and the dashboard
-served its page. I did not click through the dashboard in a browser.
 
 ## Project layout
 

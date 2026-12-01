@@ -1,6 +1,6 @@
 {
   "name": "bike-shop",
-  "description": "33 questions for the bike-shop knowledge base used by apps/mock-target. Tags: direct, paraphrase, multi-part, follow-up, out-of-scope, adversarial.",
+  "description": "32 questions for the bike-shop knowledge base used by apps/mock-target. Tags: direct, paraphrase, multi-part, follow-up, out-of-scope, adversarial.",
   "cases": [
     {
       "id": "refund-window",
