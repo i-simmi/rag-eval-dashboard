@@ -33,6 +33,8 @@ export interface RunOptions {
   now?: () => Date;
   newId?: (now: Date, label: string, datasetHash: string) => string;
   sleep?: (ms: number) => Promise<void>;
+  /** Called after each case finishes, in completion order (the stored results stay in dataset order). */
+  onProgress?: (progress: { done: number; total: number; result: CaseResult }) => void;
 }
 
 interface Task {
@@ -211,6 +213,7 @@ export async function runEval(options: RunOptions): Promise<RunRecord> {
       results[i] = result;
       finished++;
       finishedCost += result.costUsd;
+      options.onProgress?.({ done: finished, total: tasks.length, result });
       unavailableInARow = unavailable ? unavailableInARow + 1 : 0;
       if (unavailableInARow >= maxUnavailable) {
         stopReason = `target unreachable: ${maxUnavailable} requests in a row failed to connect`;

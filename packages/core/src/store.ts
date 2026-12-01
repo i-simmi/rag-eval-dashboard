@@ -41,9 +41,10 @@ export async function saveRun(dir: string, run: RunRecord): Promise<string> {
 }
 
 export async function readRunFile(path: string): Promise<RunRecord> {
+  const text = await readFile(path, "utf8");
   let raw: unknown;
   try {
-    raw = JSON.parse(await readFile(path, "utf8"));
+    raw = JSON.parse(text);
   } catch (err) {
     throw new RunStoreError(`${path} is not readable JSON: ${(err as Error).message}`);
   }
