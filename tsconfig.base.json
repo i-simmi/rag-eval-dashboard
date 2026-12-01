@@ -1,3 +1,6 @@
+// Shared compiler settings. Strict mode, no emit: the packages run as TypeScript through tsx.
+// TypeScript is pinned to 6.x at the workspace root because typescript-eslint 8.74 does not yet
+// support TypeScript 7 (it refuses to run under it). Re-check when typescript-eslint adds support.
 {
   "compilerOptions": {
     "target": "ES2024",
@@ -8,6 +11,7 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": false,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,

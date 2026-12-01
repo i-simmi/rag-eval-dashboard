@@ -12,16 +12,30 @@ import { extname } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 
+function isValidRegex(source: string, flags = ""): boolean {
+  try {
+    new RegExp(source, flags);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** A fact is a plain string (case-insensitive substring) or a regular expression. */
 const FactSchema = z.union([
   z.string().min(1),
-  z.object({
-    regex: z.string().min(1),
-    flags: z
-      .string()
-      .regex(/^[imsu]*$/, "regex flags may only be i, m, s or u")
-      .optional(),
-  }),
+  z
+    .object({
+      regex: z.string().min(1),
+      flags: z
+        .string()
+        .regex(/^[imsu]*$/, "regex flags may only be i, m, s or u")
+        .optional(),
+    })
+    .refine((f) => isValidRegex(f.regex, f.flags ?? ""), {
+      message: "not a valid regular expression",
+      path: ["regex"],
+    }),
 ]);
 export type Fact = z.infer<typeof FactSchema>;
 
