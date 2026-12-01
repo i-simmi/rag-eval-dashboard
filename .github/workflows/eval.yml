@@ -1,0 +1,61 @@
+# Example eval gate: starts the mock target, runs the bike-shop dataset against it and fails the job
+# when the pass rate is too low or cases that passed before now fail. Kept apart from ci.yml so
+# that an eval run (which can cost money with a real target) is an explicit choice.
+name: eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Mock target version to evaluate (v1, v2 or v3)"
+        default: v2
+      min_pass_rate:
+        description: "Lowest acceptable pass rate"
+        default: "0.70"
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    env:
+      MOCK_VERSION: ${{ inputs.version || 'v2' }}
+      RUNS_DIR: ci-runs
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start the mock target
+        run: |
+          pnpm mock > mock.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8787/health && exit 0
+            sleep 1
+          done
+          cat mock.log
+          exit 1
+
+      - name: Run the dataset
+        run: |
+          mkdir -p "$RUNS_DIR"
+          cp runs/*.json "$RUNS_DIR"/
+          pnpm eval run --target http://localhost:8787 --dataset datasets/bike-shop.json \
+            --label "ci-$MOCK_VERSION" --target-commit "$GITHUB_SHA"
+
+      - name: Gate
+        run: pnpm eval gate --min-pass-rate "${{ inputs.min_pass_rate || '0.70' }}" --max-regressions 0
+
+      - name: Keep the run file
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-run-${{ env.MOCK_VERSION }}
+          path: ci-runs/*.json
