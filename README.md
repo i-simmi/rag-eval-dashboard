@@ -173,7 +173,7 @@ Copy `.env.example` to `.env`; `.env` is ignored by git.
 ## Testing
 
 ```bash
-pnpm test        # 134 tests, Vitest
+pnpm test        # 135 tests, Vitest
 pnpm lint
 pnpm typecheck
 pnpm build

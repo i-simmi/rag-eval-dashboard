@@ -231,6 +231,9 @@ describe("run store", () => {
     const path = join(dir, "broken.json");
     await writeFile(path, JSON.stringify({ schemaVersion: 1, id: "broken" }));
     await expect(readRunFile(path)).rejects.toThrow(/broken\.json is not a valid run/);
+  });
+
+  it("names the file when a stored run is not JSON", async () => {
     await writeFile(join(dir, "trunc.json"), "{");
     await expect(listRuns(dir)).rejects.toThrow(/trunc\.json is not readable JSON/);
   });
