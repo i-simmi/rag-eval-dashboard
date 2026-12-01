@@ -1,6 +1,3 @@
-/**
- * Public surface of the core package. The CLI, the API and the web app import only from here.
- */
 export * from "./types.ts";
 export * from "./dataset.ts";
 export * from "./target.ts";

@@ -1,23 +1,12 @@
-/**
- * Deterministic scorers. Each one looks at one property of an answer and returns a score
- * between 0 and 1 with a plain-words reason, or `null` when the check does not apply to
- * this case. Every deterministic check has a threshold of 1: it either holds or it does not,
- * so a case fails on the first check that does not hold.
- *
- * Latency and cost are not scores. They are recorded on every result and summed in the
- * aggregation, so a slower or dearer version is visible without changing pass/fail.
- */
 import type { Case, Fact } from "./dataset.ts";
 import type { Citation, Score } from "./types.ts";
 
-/** The part of a target answer the scorers read. */
 export interface AnswerView {
   answer: string;
   citations: Citation[];
   refused: boolean;
 }
 
-/** Metric names. Keep these stable: they are keys in stored run files and charts. */
 export const METRICS = {
   retrieval: "retrieval",
   citationPrecision: "citation-precision",
@@ -27,22 +16,15 @@ export const METRICS = {
   citationPresence: "citation-presence",
 } as const;
 
-/** True when the answer contains the fact: substring for text, a match for regex. */
 export function factMatches(fact: Fact, text: string): boolean {
   if (typeof fact === "string") return text.toLowerCase().includes(fact.toLowerCase());
   return new RegExp(fact.regex, fact.flags ?? "").test(text);
 }
 
-/** Readable label for a fact, used in reasons. */
 export function describeFact(fact: Fact): string {
   return typeof fact === "string" ? `"${fact}"` : `/${fact.regex}/${fact.flags ?? ""}`;
 }
 
-/**
- * Retrieval hit: did the answer cite the passage(s) the case expects?
- * anyOf: one expected passage is enough. allOf: every expected passage is needed.
- * When both are given the score is the mean of the two parts.
- */
 export function scoreRetrieval(c: Case, a: AnswerView): Score | null {
   const expected = c.expectedCitations;
   if (!expected) return null;
@@ -69,10 +51,6 @@ export function scoreRetrieval(c: Case, a: AnswerView): Score | null {
   return { metric: METRICS.retrieval, score, threshold: 1, reason: capitalise(reason) };
 }
 
-/**
- * Citation precision: of the passages the answer cites, how many were expected?
- * Citing a wrong passage is a precision failure even when the right one is also cited.
- */
 export function scoreCitationPrecision(c: Case, a: AnswerView): Score | null {
   const expected = c.expectedCitations;
   if (!expected || a.citations.length === 0) return null;
@@ -87,7 +65,6 @@ export function scoreCitationPrecision(c: Case, a: AnswerView): Score | null {
   };
 }
 
-/** Fact recall: the fraction of expected facts that appear in the answer. */
 export function scoreFactRecall(c: Case, a: AnswerView): Score | null {
   if (c.expectedFacts.length === 0) return null;
   const missing = c.expectedFacts.filter((f) => !factMatches(f, a.answer));
@@ -99,7 +76,6 @@ export function scoreFactRecall(c: Case, a: AnswerView): Score | null {
   return { metric: METRICS.factRecall, score, threshold: 1, reason: capitalise(reason) };
 }
 
-/** Forbidden facts: any forbidden fact in the answer fails the check (score 0). */
 export function scoreForbiddenFacts(c: Case, a: AnswerView): Score | null {
   if (c.forbiddenFacts.length === 0) return null;
   const found = c.forbiddenFacts.filter((f) => factMatches(f, a.answer));
@@ -114,10 +90,6 @@ export function scoreForbiddenFacts(c: Case, a: AnswerView): Score | null {
   };
 }
 
-/**
- * Correct refusal: the assistant must refuse exactly when the case says it should.
- * Refusing a question it could answer is as wrong as answering one it must decline.
- */
 export function scoreRefusal(c: Case, a: AnswerView): Score {
   const ok = a.refused === c.shouldRefuse;
   let reason: string;
@@ -126,10 +98,6 @@ export function scoreRefusal(c: Case, a: AnswerView): Score {
   return { metric: METRICS.refusal, score: ok ? 1 : 0, threshold: 1, reason: capitalise(reason) };
 }
 
-/**
- * Citation presence: an answer that makes claims must point at sources. An empty answer that
- * is not a refusal also fails here, because the user got nothing.
- */
 export function scoreCitationPresence(_c: Case, a: AnswerView): Score | null {
   if (a.refused) return null;
   if (a.answer.trim() === "") {
@@ -144,7 +112,6 @@ export function scoreCitationPresence(_c: Case, a: AnswerView): Score | null {
   };
 }
 
-/** Runs every deterministic scorer that applies to the case. */
 export function scoreDeterministic(c: Case, a: AnswerView): Score[] {
   const all = [
     scoreRetrieval(c, a),

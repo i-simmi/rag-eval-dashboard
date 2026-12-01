@@ -1,10 +1,3 @@
-/**
- * The CI gate: a pure decision on a run, so the exit-code logic can be tested without a shell.
- *
- * A gate fails when the run was aborted, when its pass rate is below the minimum, or when it
- * has more regressions than allowed against the baseline run. Without a baseline, regressions
- * cannot be counted; the gate says so in a note and does not fail on them.
- */
 import { compareRuns } from "./compare.ts";
 import type { RunRecord } from "./types.ts";
 
@@ -20,7 +13,6 @@ export interface GateResult {
   lines: string[];
 }
 
-/** Decides whether a run passes the gate. */
 export function evaluateGate(
   run: RunRecord,
   baseline: RunRecord | undefined,

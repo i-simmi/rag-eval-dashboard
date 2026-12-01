@@ -15,7 +15,6 @@ const validReply = {
   model: "mock-v2",
 };
 
-/** A fetch stand-in that records the request and returns the given response. */
 function fakeFetch(respond: () => Response | Promise<Response>) {
   const requests: { url: string; init: RequestInit }[] = [];
   const fetchImpl = (async (url: string, init: RequestInit) => {

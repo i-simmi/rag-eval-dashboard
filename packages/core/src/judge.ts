@@ -1,19 +1,3 @@
-/**
- * Judges for the two checks a rule cannot make: is the answer grounded in its sources, and is
- * it correct against the expected facts.
- *
- * Two implementations share one interface (`CaseJudge`):
- *  - `createLlmJudge`: a Claude model with a fixed, versioned rubric, asked one property at a
- *    time, returning a structured verdict. Used when ANTHROPIC_API_KEY is set and --judge is passed.
- *  - `createHeuristicJudge`: a token-overlap groundedness check with no model. It is a
- *    HEURISTIC, not a judge, and every metric it produces is named "heuristic-*".
- *
- * Why the rubric is written this way (see the eval audit guidance in the README):
- *  - the judge sees a rubric, not the system's own claim that it succeeded;
- *  - answer, passages and facts are wrapped in tags and treated as data;
- *  - length is explicitly not rewarded, because judges favour long answers;
- *  - each property is a separate call, so one verdict cannot hide another.
- */
 import type Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
@@ -22,15 +6,11 @@ import { describeFact } from "./scorers.ts";
 import type { Fact } from "./dataset.ts";
 import type { Citation, Score } from "./types.ts";
 
-/** Bump when the rubric text changes, so runs judged by different rubrics are not compared. */
 export const JUDGE_PROMPT_VERSION = "2026-12-01.1";
 
-/** The LLM judge's pass bar. A verdict below this fails the case. */
 export const JUDGE_THRESHOLD = 0.7;
-/** The heuristic's pass bar: most of the answer's content words must appear in the passages. */
 export const HEURISTIC_THRESHOLD = 0.6;
 
-/** What a judge sees for one case. */
 export interface JudgeInput {
   question: string;
   answer: string;
@@ -38,17 +18,14 @@ export interface JudgeInput {
   expectedFacts: Fact[];
 }
 
-/** Scores from one judge run, the cost of its model calls, and any property it could not judge. */
 export interface JudgeOutcome {
   scores: Score[];
   costUsd: number;
   errors: string[];
 }
 
-/** A judge scores one answer. It must never throw for a model problem; it reports it in `errors`. */
 export type CaseJudge = (input: JudgeInput) => Promise<JudgeOutcome>;
 
-/** Raised for a judge reply that cannot be used (declined, cut off, or off-schema). */
 export class JudgeError extends Error {
   constructor(message: string) {
     super(message);
@@ -87,12 +64,10 @@ const RUBRICS: Record<Criterion, string> = {
   ].join(" "),
 };
 
-/** Prevents a value from closing one of the delimiter tags early. */
 function fence(text: string): string {
   return text.replace(/<\//g, "<\\/");
 }
 
-/** Builds the user message for one criterion. Exported so tests can check its shape. */
 export function buildJudgeMessage(input: JudgeInput): string {
   const passages = input.citations.length
     ? input.citations.map((c) => `[${fence(c.id)}] ${fence(c.snippet)}`).join("\n")
@@ -108,10 +83,6 @@ export function buildJudgeMessage(input: JudgeInput): string {
   ].join("\n");
 }
 
-/**
- * Returns a judge backed by a Claude model. The `client` is the SDK client; tests pass a fake
- * with a `messages.parse` method. Each criterion is one request with structured output.
- */
 export function createLlmJudge(options: { client: Anthropic; model: string }): CaseJudge {
   return async (input) => {
     const scores: Score[] = [];
@@ -135,7 +106,6 @@ export function createLlmJudge(options: { client: Anthropic; model: string }): C
   };
 }
 
-/** One structured-output request for one criterion. Throws JudgeError for an unusable reply. */
 export async function judgeOne(
   client: Anthropic,
   model: string,
@@ -166,19 +136,12 @@ const STOP_WORDS = new Set([
   "not", "but", "any", "all", "our", "its", "may", "must", "should", "would", "could",
 ]);
 
-/** Lower-case words of four letters or more, without common function words. */
 export function contentWords(text: string): string[] {
   return (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter(
     (w) => w.length >= 4 && !STOP_WORDS.has(w),
   );
 }
 
-/**
- * Token-overlap groundedness: the share of the answer's content words that also appear in the
- * cited passages. Crude on purpose: it cannot tell a paraphrase from a contradiction. It exists
- * so the dashboard still shows a grounding signal offline, and its metric is labelled as a
- * heuristic everywhere it appears.
- */
 export function heuristicGroundedness(input: JudgeInput): Score {
   const metric = "heuristic-groundedness";
   if (input.citations.length === 0) {
@@ -199,7 +162,6 @@ export function heuristicGroundedness(input: JudgeInput): Score {
   };
 }
 
-/** A judge with no model: returns the heuristic only and costs nothing. */
 export function createHeuristicJudge(): CaseJudge {
   return async (input) => ({ scores: [heuristicGroundedness(input)], costUsd: 0, errors: [] });
 }

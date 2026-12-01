@@ -1,20 +1,8 @@
-/**
- * Small statistics helpers: means, percentiles and a paired bootstrap.
- *
- * The bootstrap answers one question: if we ran the same cases again, how much could the
- * pass-rate difference move by chance? It resamples the cases with replacement many times and
- * reads off the middle 95% of the resulting differences. If that range includes zero, the
- * difference is not strong enough to call a real change, however large the point estimate.
- * The random generator is seeded, so the same two runs always give the same interval.
- */
-
-/** Arithmetic mean; 0 for an empty list. */
 export function mean(values: readonly number[]): number {
   if (values.length === 0) return 0;
   return values.reduce((sum, v) => sum + v, 0) / values.length;
 }
 
-/** Nearest-rank percentile (p between 0 and 1); 0 for an empty list. */
 export function percentile(values: readonly number[], p: number): number {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
@@ -22,7 +10,6 @@ export function percentile(values: readonly number[], p: number): number {
   return sorted[rank - 1]!;
 }
 
-/** mulberry32: a tiny seeded generator. Same seed, same sequence, on every machine. */
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -41,10 +28,6 @@ export interface Interval {
   high: number;
 }
 
-/**
- * Paired bootstrap of mean(b) - mean(a). `a[i]` and `b[i]` must describe the same case.
- * Cases are resampled together, so a case that is hard in both runs does not look like change.
- */
 export function pairedBootstrapDiff(
   a: readonly number[],
   b: readonly number[],

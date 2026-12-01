@@ -13,7 +13,6 @@ import {
 
 const cite = (id: string) => ({ id, title: id, url: "https://example.test", snippet: "s" });
 
-/** Builds a valid case with defaults, overridden per test. */
 function caseOf(over: Partial<Case> = {}): Case {
   return {
     id: "c",

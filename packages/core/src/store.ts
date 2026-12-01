@@ -1,15 +1,7 @@
-/**
- * The run store: one JSON file per run in a folder (default `runs/`).
- *
- * One file per run keeps runs diffable in git and easy to commit. Every file is validated on
- * the way in and on the way out, so a hand-edited file fails with its name in the message.
- * Files are never overwritten: a run id is unique by timestamp and dataset hash.
- */
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { RunRecordSchema, type RunRecord } from "./types.ts";
 
-/** Problems reading or writing the run store. */
 export class RunStoreError extends Error {
   constructor(message: string) {
     super(message);
@@ -19,10 +11,6 @@ export class RunStoreError extends Error {
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,120}$/;
 
-/**
- * A run id such as `20261201-180200-v2-3f9a1c`: timestamp (yyyymmdd-hhmmss), a slug of the label, and the first
- * six characters of the dataset hash. Sortable by time and safe as a file name.
- */
 export function makeRunId(now: Date, label: string, datasetHash: string): string {
   const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
   const slug =
@@ -34,7 +22,6 @@ export function makeRunId(now: Date, label: string, datasetHash: string): string
   return `${stamp}-${slug}-${datasetHash.slice(0, 6)}`;
 }
 
-/** Writes a validated run to `<dir>/<id>.json`. Refuses to overwrite an existing run. */
 export async function saveRun(dir: string, run: RunRecord): Promise<string> {
   const checked = RunRecordSchema.safeParse(run);
   if (!checked.success) {
@@ -53,7 +40,6 @@ export async function saveRun(dir: string, run: RunRecord): Promise<string> {
   return path;
 }
 
-/** Reads and validates one run file. The error names the file and the first bad field. */
 export async function readRunFile(path: string): Promise<RunRecord> {
   let raw: unknown;
   try {
@@ -69,13 +55,11 @@ export async function readRunFile(path: string): Promise<RunRecord> {
   return checked.data;
 }
 
-/** Loads a run by id. The id is checked first so it cannot point outside the folder. */
 export async function loadRun(dir: string, id: string): Promise<RunRecord> {
   if (!ID_PATTERN.test(id)) throw new RunStoreError(`"${id}" is not a valid run id`);
   return readRunFile(join(dir, `${id}.json`));
 }
 
-/** Every run in the folder, oldest first. A missing folder is an empty store. */
 export async function listRuns(dir: string): Promise<RunRecord[]> {
   let names: string[];
   try {

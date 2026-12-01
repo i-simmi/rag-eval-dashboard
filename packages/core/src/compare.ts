@@ -1,19 +1,6 @@
-/**
- * Compares two runs of the same dataset: which cases got worse, which got better, and whether
- * the overall change is bigger than chance.
- *
- * A case's outcome in a run is the share of its repeats that passed; with `repeat: 1` that is
- * simply pass or fail. The case passes when at least half its repeats pass. Comparisons use
- * these case-level outcomes, so a flaky case that passes two times out of three counts once.
- *
- * The confidence interval is a paired bootstrap over cases (see stats.ts). If the interval for
- * "pass rate after minus before" includes zero, the summary says "no clear change", even when
- * the raw difference looks large: with a few dozen cases, a swing of a few points is noise.
- */
 import { mean, pairedBootstrapDiff } from "./stats.ts";
 import type { RunRecord } from "./types.ts";
 
-/** One case's outcome in one run. */
 export interface CaseOutcome {
   caseId: string;
   tags: string[];
@@ -22,7 +9,6 @@ export interface CaseOutcome {
   scores: Record<string, number>;
 }
 
-/** A case whose outcome changed between the two runs. */
 export interface CaseChange {
   caseId: string;
   tags: string[];
@@ -54,7 +40,6 @@ export interface Comparison {
   metrics: Record<string, MetricDelta>;
 }
 
-/** Case-level outcomes of a run, keyed by case id. Cases with no scored repeat are left out. */
 export function caseOutcomes(run: RunRecord): Map<string, CaseOutcome> {
   const byCase = new Map<string, { tags: string[]; passes: boolean[]; scores: Map<string, number[]> }>();
   for (const r of run.results) {
@@ -78,7 +63,6 @@ export function caseOutcomes(run: RunRecord): Map<string, CaseOutcome> {
   return out;
 }
 
-/** Compares two runs. `before` is the baseline, `after` the candidate. */
 export function compareRuns(before: RunRecord, after: RunRecord): Comparison {
   const a = caseOutcomes(before);
   const b = caseOutcomes(after);

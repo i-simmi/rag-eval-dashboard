@@ -1,6 +1,3 @@
-/**
- * Tests for the analysis layer: statistics, aggregation, comparison, the gate and the run store.
- */
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,7 +11,6 @@ import type { CaseResult, RunRecord, Score } from "./types.ts";
 
 const HASH = "b".repeat(64);
 
-/** A scored result with one deterministic metric whose score matches `passed`. */
 function result(caseId: string, passed: boolean, over: Partial<CaseResult> = {}): CaseResult {
   const scores: Score[] = [
     { metric: "refusal", score: passed ? 1 : 0, threshold: 1, reason: "r" },
@@ -33,7 +29,6 @@ function result(caseId: string, passed: boolean, over: Partial<CaseResult> = {})
   };
 }
 
-/** A complete run record built from a map of case id to pass/fail. */
 function runOf(label: string, outcomes: Record<string, boolean>, createdAt = "2026-12-01T10:00:00.000Z"): RunRecord {
   const results = Object.entries(outcomes).map(([id, ok]) => result(id, ok));
   return {

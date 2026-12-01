@@ -1,21 +1,3 @@
-/**
- * The runner: asks every case of a dataset, scores the answers and returns one run record.
- *
- * Behaviour, in plain words:
- *  - Up to `concurrency` cases run at once. Results are stored in dataset order whatever order
- *    they finish in, so two runs of the same dataset line up row for row.
- *  - Each request has a timeout. A timeout is recorded as an error for that case; it is not
- *    retried, because a slow answer is not the same as a broken one.
- *  - A connection failure, 429 or 5xx is retried with growing waits, up to `retries` times.
- *  - `repeat` runs every case that many times, to show how much a score moves between runs.
- *  - A budget cap stops the run before a case whose estimated cost would take spending over
- *    the cap. The estimate is the average cost of the cases finished so far, so the first few
- *    cases can overshoot by at most one case's cost. Stopped runs are kept, marked "aborted".
- *  - If several requests in a row cannot reach the target, the run stops: a dead target is
- *    not worth paying for in timeouts.
- *  - A case with `history` first sends its earlier user turns with one session id, then asks
- *    the final question. Only the final answer is scored.
- */
 import { randomUUID } from "node:crypto";
 import type { Case, Dataset } from "./dataset.ts";
 import { summarise } from "./aggregate.ts";
@@ -53,14 +35,12 @@ export interface RunOptions {
   sleep?: (ms: number) => Promise<void>;
 }
 
-/** One planned request-set: a case, which repeat it is, and where it lands in the results. */
 interface Task {
   index: number;
   caseItem: Case;
   repeat: number;
 }
 
-/** Rejects with a timeout error if `work` takes longer than `ms`. */
 function withTimeout<T>(work: Promise<T>, ms: number, controller: AbortController): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const limit = new Promise<never>((_resolve, reject) => {
@@ -72,7 +52,6 @@ function withTimeout<T>(work: Promise<T>, ms: number, controller: AbortControlle
   return Promise.race([work, limit]).finally(() => clearTimeout(timer));
 }
 
-/** A request took longer than the per-case timeout. */
 export class CaseTimeoutError extends Error {
   constructor(message: string) {
     super(message);
@@ -80,10 +59,6 @@ export class CaseTimeoutError extends Error {
   }
 }
 
-/**
- * Runs the whole dataset against the target and returns the run record (not yet saved).
- * Never throws for a target problem: those become error or skipped results.
- */
 export async function runEval(options: RunOptions): Promise<RunRecord> {
   const repeat = options.repeat ?? 1;
   const concurrency = options.concurrency ?? 4;

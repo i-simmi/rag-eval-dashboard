@@ -1,21 +1,11 @@
-/**
- * The system under test, behind one small interface.
- *
- * `Target` is the adapter. The built-in `createHttpTarget` speaks the Docs Support Widget
- * contract (POST {target}/api/chat). To test another API, write an object with the same
- * `name` and `ask` members that maps its reply into `TargetAnswer`; nothing else changes.
- * See the README, "Writing a target adapter".
- */
 import { z } from "zod";
 import { CitationSchema, type Citation } from "./types.ts";
 
-/** What the runner sends. `sessionId` ties the turns of one follow-up conversation together. */
 export interface TargetRequest {
   question: string;
   sessionId?: string;
 }
 
-/** What every adapter must return. Usage is zero when the system does not report it. */
 export interface TargetAnswer {
   answer: string;
   citations: Citation[];
@@ -33,7 +23,6 @@ export interface Target {
   ask(request: TargetRequest, signal?: AbortSignal): Promise<TargetAnswer>;
 }
 
-/** Network failure, 429 or 5xx: the runner retries these. */
 export class TargetUnavailableError extends Error {
   constructor(message: string) {
     super(message);
@@ -41,7 +30,6 @@ export class TargetUnavailableError extends Error {
   }
 }
 
-/** The target answered, but not in the agreed shape. Not retried: a retry gives the same reply. */
 export class TargetProtocolError extends Error {
   constructor(message: string) {
     super(message);
@@ -49,7 +37,6 @@ export class TargetProtocolError extends Error {
   }
 }
 
-/** The reply body of POST /api/chat, as fixed by the Docs Support Widget contract. */
 export const ChatResponseSchema = z.object({
   answer: z.string(),
   citations: z.array(CitationSchema),
@@ -73,10 +60,6 @@ export interface HttpTargetOptions {
   fetch?: typeof fetch;
 }
 
-/**
- * Adapter for the Docs Support Widget contract. Sends `{question, sessionId?, stream: false}`
- * and validates the reply. Any non-JSON or off-contract reply is a protocol error.
- */
 export function createHttpTarget(options: HttpTargetOptions): Target {
   const base = options.baseUrl.replace(/\/+$/, "");
   const doFetch = options.fetch ?? fetch;

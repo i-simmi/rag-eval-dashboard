@@ -1,11 +1,3 @@
-/**
- * Dataset format: the test questions, what a good answer must contain and what it must not.
- *
- * A dataset is a JSON or YAML file with a name and a list of cases. Validation happens once,
- * up front, so a typo in a case id or a bad regex is reported with its path before any
- * (paid) run starts. The file's SHA-256 is stored with every run so two runs can be shown to
- * have used the same questions.
- */
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
@@ -21,7 +13,6 @@ function isValidRegex(source: string, flags = ""): boolean {
   }
 }
 
-/** A fact is a plain string (case-insensitive substring) or a regular expression. */
 const FactSchema = z.union([
   z.string().min(1),
   z
@@ -99,7 +90,6 @@ export const DatasetSchema = z
   });
 export type Dataset = z.infer<typeof DatasetSchema>;
 
-/** Thrown for any dataset that cannot be read or does not match the format. */
 export class DatasetError extends Error {
   constructor(message: string) {
     super(message);
@@ -107,17 +97,12 @@ export class DatasetError extends Error {
   }
 }
 
-/** A dataset plus the hash of the exact bytes it was read from. */
 export interface LoadedDataset {
   dataset: Dataset;
   hash: string;
   path: string;
 }
 
-/**
- * Parses dataset text. `format` is "json" or "yaml"; the loader picks it from the file
- * extension. Errors list every problem with its path, not just the first one.
- */
 export function parseDatasetText(text: string, format: "json" | "yaml"): Dataset {
   let raw: unknown;
   try {
@@ -136,12 +121,10 @@ export function parseDatasetText(text: string, format: "json" | "yaml"): Dataset
   return result.data;
 }
 
-/** SHA-256 of the dataset file's bytes, as lowercase hex. */
 export function hashText(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
-/** Reads a .json, .yaml or .yml dataset file from disk and validates it. */
 export async function loadDataset(path: string): Promise<LoadedDataset> {
   const ext = extname(path).toLowerCase();
   if (ext !== ".json" && ext !== ".yaml" && ext !== ".yml") {

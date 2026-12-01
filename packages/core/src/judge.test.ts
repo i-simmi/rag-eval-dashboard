@@ -26,10 +26,6 @@ interface FakeCall {
   temperature?: number;
 }
 
-/**
- * A fake SDK client. `replies` are consumed in order; each reply is the parse() result the
- * SDK would return. Every request is recorded so tests can check its shape.
- */
 function fakeClient(replies: Record<string, unknown>[]) {
   const calls: FakeCall[] = [];
   const client = {

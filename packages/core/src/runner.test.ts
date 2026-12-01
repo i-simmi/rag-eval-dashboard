@@ -15,7 +15,6 @@ const reply = (over: Partial<TargetAnswer> = {}): TargetAnswer => ({
   ...over,
 });
 
-/** A target whose behaviour is a function of the request number (1-based). */
 function fakeTarget(
   behaviour: (req: TargetRequest, call: number) => Promise<TargetAnswer> | TargetAnswer,
 ): Target & { calls: TargetRequest[] } {
@@ -42,7 +41,6 @@ const plain = (id: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-/** Options with fast, deterministic defaults; tests override what they exercise. */
 function options(target: Target, dataset: Dataset, extra: Partial<RunOptions> = {}): RunOptions {
   return {
     target,

@@ -1,22 +1,12 @@
-/**
- * Turns per-case results into the numbers a dashboard shows: pass rate, pass rate at different
- * bars, per-metric means, breakdown by tag, cost and latency.
- *
- * Errors (the target failed) and skipped cases are counted and shown, but they are not in the
- * pass-rate denominator. A network blip is not a wrong answer.
- */
 import { mean, percentile } from "./stats.ts";
 import type { CaseResult, Summary } from "./types.ts";
 
-/** Bars at which the pass rate is also reported, on each result's mean score. */
 export const PASS_BARS = [0.5, 0.8, 1] as const;
 
-/** Mean score of one result over the metrics it has (0 when it has none). */
 function resultMean(r: CaseResult): number {
   return mean(r.scores.map((s) => s.score));
 }
 
-/** Computes the full summary of a list of results. Pure: the same input always gives the same output. */
 export function summarise(results: readonly CaseResult[]): Summary {
   const scored = results.filter((r) => r.status === "scored");
   const passed = scored.filter((r) => r.passed === true).length;

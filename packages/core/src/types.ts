@@ -1,13 +1,5 @@
-/**
- * Shared types and the stored run format.
- *
- * The run record is the one file a run leaves behind. It is validated with Zod both when it
- * is written and when it is read, so a hand-edited or truncated run file fails loudly instead
- * of producing wrong charts.
- */
 import { z } from "zod";
 
-/** Citation as returned by the system under test. `id` is a stable passage id. */
 export const CitationSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -16,7 +8,6 @@ export const CitationSchema = z.object({
 });
 export type Citation = z.infer<typeof CitationSchema>;
 
-/** One score for one case. `score` is always between 0 and 1. */
 export const ScoreSchema = z.object({
   metric: z.string(),
   score: z.number().min(0).max(1),
