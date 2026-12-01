@@ -10,8 +10,8 @@
   },
   "scripts": {
     "dev": "pnpm --parallel --filter @rag-eval/api --filter @rag-eval/web --filter @rag-eval/mock-target dev",
-    "mock": "pnpm --filter @rag-eval/mock-target start",
-    "api": "pnpm --filter @rag-eval/api start",
+    "mock": "tsx apps/mock-target/src/server.ts",
+    "api": "tsx apps/api/src/server.ts",
     "eval": "tsx apps/cli/src/main.ts",
     "test": "vitest run",
     "lint": "eslint .",

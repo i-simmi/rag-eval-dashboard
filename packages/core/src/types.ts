@@ -19,6 +19,7 @@ export type Score = z.infer<typeof ScoreSchema>;
 
 export const ResultSchema = z.object({
   caseId: z.string(),
+  question: z.string().optional(),
   repeat: z.number().int().min(1),
   tags: z.array(z.string()),
   /** "scored": the target answered and every applicable check ran.

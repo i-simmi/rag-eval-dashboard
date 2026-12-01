@@ -126,7 +126,7 @@ export async function runEval(options: RunOptions): Promise<RunRecord> {
     const c = task.caseItem;
     const sessionId = c.history.length > 0 ? randomUUID() : undefined;
     let caseCost = 0;
-    const base = { caseId: c.id, repeat: task.repeat, tags: c.tags };
+    const base = { caseId: c.id, question: c.question, repeat: task.repeat, tags: c.tags };
     try {
       for (const turn of c.history.filter((h) => h.role === "user")) {
         const warm = await ask(turn.content, sessionId);
