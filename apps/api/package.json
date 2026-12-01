@@ -1,0 +1,20 @@
+{
+  "name": "@rag-eval/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dashboard API: serves stored runs and starts new ones over SSE.",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "@hono/node-server": "^2.1.11",
+    "@rag-eval/core": "workspace:*",
+    "hono": "^4.13.23",
+    "pino": "^10.4.0",
+    "zod": "4.6.7"
+  }
+}
