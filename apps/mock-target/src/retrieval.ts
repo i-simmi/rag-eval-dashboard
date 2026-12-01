@@ -125,9 +125,13 @@ export function createEngine(version: MockVersion, passages: readonly Passage[] 
     const ranked = docs
       .map((d) => ({ doc: d, score: [...query].filter((t) => d.terms.has(t)).length }))
       .sort((a, b) => b.score - a.score);
+    // A second passage is cited only when it is at least half as relevant as the best one;
+    // otherwise a weak match gets cited next to a strong one and hurts citation precision.
+    const best = ranked[0]?.score ?? 0;
+    const cutoff = Math.max(rules.minScore, Math.ceil(best / 2));
     let chosen = ranked
       .slice(0, rules.topK)
-      .filter((r) => r.score >= rules.minScore)
+      .filter((r) => r.score >= cutoff)
       .map((r) => r.doc.passage.id);
 
     const isFollowUp = FOLLOW_UP_CUE.test(question);
