@@ -1,4 +1,8 @@
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
+
+/** Paths relative to the repository root, so the defaults work whatever folder a script starts in. */
+const fromRoot = (relative: string) => fileURLToPath(new URL(`../../../${relative}`, import.meta.url));
 
 const csv = (value: string) =>
   value
@@ -8,8 +12,8 @@ const csv = (value: string) =>
 
 const EnvSchema = z.object({
   API_PORT: z.coerce.number().int().min(1).max(65535).default(8790),
-  RUNS_DIR: z.string().min(1).default("runs"),
-  DATASETS_DIR: z.string().min(1).default("datasets"),
+  RUNS_DIR: z.string().min(1).default(fromRoot("runs")),
+  DATASETS_DIR: z.string().min(1).default(fromRoot("datasets")),
   WEB_DIST_DIR: z.string().min(1).optional(),
   ALLOWED_TARGETS: z
     .string()
