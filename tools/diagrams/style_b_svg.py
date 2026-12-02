@@ -1,19 +1,8 @@
-"""Style B primitives for script-drawn SVG diagrams.
+"""Drawing primitives for the SVG diagrams in docs/.
 
-Some pictures are fixed grids or step-by-step panels that the flowchart layout engines keep
-tearing apart (found 2026-09-28 on Python chapter 04). Those are drawn directly by a script in
-the subject's `_assets/src/`, and every such script draws with THIS module so the result carries
-the same skin as the mermaid renders: the same palette, font, 3px corners, line colour and
-background as `mermaid-config.json`. Never put a raw colour in a diagram script.
-
-A generator script does:
-
-    import sys; from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "_assets_theme"))
-    from style_b_svg import Canvas
-    c = Canvas("py-ch04-1", width, height)
-    ... c.cell(...) / c.tag(...) / c.obj(...) / c.arrow(...) / c.panel(...) / c.label(...)
-    c.write(Path(__file__).resolve().parent.parent / "py-ch04-1.svg")
+Every diagram script draws through this module (usually via scene.py), so all the pictures
+share one palette, font, corner radius and line colour. A script picks a role from ROLE
+instead of using a raw colour.
 
 Text is XML-escaped here, so a label may contain `<`, `>` or `&` freely.
 """
@@ -24,7 +13,7 @@ FONT = "Segoe UI, Inter, Arial, sans-serif"
 LINE = "#718096"
 MUTED = "#475569"
 PANEL = ("#F7F9FC", "#C8D2E1")
-ROLE = {  # fill, stroke, text - the Style B semantic roles from mermaid-config.json
+ROLE = {  # fill, stroke and text colour for each kind of box
     "input": ("#EEF2FF", "#8B99CF", "#24324A"),
     "action": ("#E8EDFC", "#8191C4", "#293B73"),
     "data": ("#E4F3EF", "#6FABA0", "#164E46"),
@@ -100,8 +89,8 @@ class Canvas:
         return best[1] if best else None
 
     def arrow(self, x1, y1, x2, y2, dashed=False):
-        """A connector from (x1, y1) to (x2, y2). House rule (user 2026-10-15): no slanted
-        connectors. Points within 10px of lining up are drawn exactly level or upright; otherwise
+        """A connector from (x1, y1) to (x2, y2). Connectors are never slanted: points
+        within 10px of lining up are drawn exactly level or upright; otherwise
         the route is right-angled with small curved elbows. It leaves along the side of the box it
         starts on and arrives along the side of the box it ends on: top/bottom edges run
         vertically, left/right edges horizontally; with no box under a point, the longer
